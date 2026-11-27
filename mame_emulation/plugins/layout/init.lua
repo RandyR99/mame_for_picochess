@@ -49,6 +49,21 @@ function layout.startplugin()
 			tonumber = tonumber,
 			tostring = tostring,
 			table = table }
+		if env.machine.system.name == "robotadv" then
+			local counter
+			-- Expose only the forearm cam reading, not the writable save item.
+			env.emu.novag_forearm_counter = function ()
+				if counter == nil then
+					local items = env.machine.devices[":"].items
+					local index = items and items["0/m_counter"]
+					local item = index and emu.item and emu.item(index)
+					counter = item and item.size == 4 and item.count == 4 and item or false
+				end
+				if counter then
+					return counter:read(1)
+				end
+			end
+		end
 		local script, err = load(script, script, "t", env)
 		if not script then
 			emu.print_warning("error loading layout script " .. err)

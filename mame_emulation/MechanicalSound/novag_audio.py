@@ -1,5 +1,6 @@
 """Start MAME and add Novag mechanical audio through the Linux default device."""
 from array import array
+from configparser import ConfigParser, Error as ConfigError
 import os
 from pathlib import Path
 import shutil
@@ -13,6 +14,23 @@ import wave
 RATE = 44100
 BLOCK = 882  # 20 ms
 TONES = Path(__file__).resolve().parent
+
+
+def read_volume_percent():
+    config_path = TONES / "novag_audio.ini"
+    config = ConfigParser()
+    try:
+        with config_path.open(encoding="utf-8") as stream:
+            config.read_file(stream)
+        volume = config.getint("mechanical_sound", "volume_percent", fallback=100)
+        if not 0 <= volume <= 100:
+            raise ValueError("volume_percent must be between 0 and 100")
+        return volume
+    except FileNotFoundError:
+        return 100
+    except (OSError, ConfigError, ValueError) as exc:
+        print(f"NovagAudio: cannot read {config_path}: {exc}. Using 100%.", file=sys.stderr)
+        return 100
 
 
 def load_tone(filename, gain, loop_margin=0, overlap=0):
@@ -52,7 +70,7 @@ class Loop:
             self.position = (self.position + 1) % len(self.samples)
 
 
-def play_events(events, player, stop):
+def play_events(events, player, stop, volume):
     loops = {
         "motor": Loop(load_tone("motor.wav", .34, int(.13 * RATE), int(.09 * RATE))),
         "lift": Loop(load_tone("lift.wav", .30, int(.02 * RATE), int(.035 * RATE))),
@@ -93,6 +111,7 @@ def play_events(events, player, stop):
             stereo = array("h")
             for value in mix:
                 value = max(-32768, min(32767, value))
+                value = round(value * volume)
                 stereo.extend((value, value))
             if sys.byteorder != "little":
                 stereo.byteswap()
@@ -106,6 +125,9 @@ def sound_off(command):
 
 def launcher(command):
     if sound_off(command):
+        os.execvp(command[0], command)
+    volume = read_volume_percent() / 100
+    if volume == 0:
         os.execvp(command[0], command)
     if not shutil.which("aplay"):
         print("NovagAudio: aplay is missing. Install the alsa-utils package on the Pi.", file=sys.stderr)
@@ -124,7 +146,7 @@ def launcher(command):
 
         def play():
             try:
-                play_events(events, player, stop)
+                play_events(events, player, stop, volume)
             except (OSError, ValueError) as exc:
                 if not stop.is_set():
                     print(f"NovagAudio: {exc}", file=sys.stderr)

@@ -26,8 +26,8 @@ Copy the contents of `mame_emulation/` into `/opt/picochess/engines/mame_emulati
 | Path | What it is |
 |---|---|
 | `mame_emulation/plugins/novagsound/` | Plugin that reports the arm's motor, lift and gripper movements. |
-| `mame_emulation/plugins/layout/` | MAME's standard layout plugin (BSD-3-Clause, copied from MAME 0.289), which runs the arm script in the artwork. |
-| `mame_emulation/MechanicalSound/` | `novag_audio.py` starts MAME and plays the motor, lift, grip and release sounds. Needs `python3` and `aplay` (package `alsa-utils`). Set `NOVAG_ALSA_DEVICE` to use an ALSA device other than `default`. With picochess's retro sound off (`-sound none`), it starts MAME without the sounds. |
+| `mame_emulation/plugins/layout/` | MAME's standard layout plugin (BSD-3-Clause, copied from MAME 0.289), which runs the arm script in the artwork. One addition for `robotadv`: the script can read the forearm lift cam (`emu.novag_forearm_counter`), so the 3D arm tips down to grip and release. |
+| `mame_emulation/MechanicalSound/` | `novag_audio.py` starts MAME and plays the motor, lift, grip and release sounds. Needs `python3` and `aplay` (package `alsa-utils`). Set `NOVAG_ALSA_DEVICE` to use an ALSA device other than `default`. With picochess's retro sound off (`-sound none`), it starts MAME without the sounds. `novag_audio.ini` sets their volume (`volume_percent`, 100 = original level, 0 = off). |
 
 ## ROMs
 
