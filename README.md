@@ -21,10 +21,12 @@ The MAME engine files for [picochess](https://github.com/JohanSjoblom/picochess)
 
 picochess expects MAME in `/opt/picochess/engines/mame_emulation` (the `mess` binary, with this chessengine version in `plugins/chessengine`), and these files in its engine folder (`engines/<architecture>/`): `retro.ini` and the `mame/` folder. The ROMs are not included.
 
-Copy the contents of `mame_emulation/` into `/opt/picochess/engines/mame_emulation`. They are used by the Novag Robot Adversary's start scripts: `mame/robotadv_art` animates its arm and plays its mechanical sounds, `mame/robotadv` plays the sounds headless (artwork and sound by Dirk, building on Luis's artwork):
+Copy the contents of `mame_emulation/` into `/opt/picochess/engines/mame_emulation`. `mame.ini` and `ctrlr/` are MAME's settings for all machines. The rest is used by the Novag Robot Adversary's start scripts: `mame/robotadv_art` animates its arm and plays its mechanical sounds, `mame/robotadv` plays the sounds headless (artwork and sound by Dirk, building on Luis's artwork):
 
 | Path | What it is |
 |---|---|
+| `mame_emulation/mame.ini` | MAME's settings, as in picochess's MAME resource pack, with `ctrlr picochess-touch` set. |
+| `mame_emulation/ctrlr/picochess-touch.cfg` | Hides the mouse pointer or touch marker over the artwork 1 s after it stops moving (MAME's default is 3 s). |
 | `mame_emulation/plugins/novagsound/` | Plugin that reports the arm's motor, lift and gripper movements. |
 | `mame_emulation/plugins/layout/` | MAME's standard layout plugin (BSD-3-Clause, copied from MAME 0.289), which runs the arm script in the artwork. One addition for `robotadv`: the script can read the forearm lift cam (`emu.novag_forearm_counter`), so the 3D arm tips down to grip and release. |
 | `mame_emulation/MechanicalSound/` | `novag_audio.py` starts MAME and plays the motor, lift, grip and release sounds. Needs `python3` and `aplay` (package `alsa-utils`). Set `NOVAG_ALSA_DEVICE` to use an ALSA device other than `default`. With picochess's retro sound off (`-sound none`), it starts MAME without the sounds. `novag_audio.ini` sets their volume (`volume_percent`, 100 = original level, 0 = off). |
